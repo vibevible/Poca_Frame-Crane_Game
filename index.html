@@ -31,12 +31,6 @@
             </div>
         </div>
     </div>
-
-    <div id="status-bar">
-        <span>획득: <span id="score">0</span>개</span>
-        <span>남은 캡슐: <span id="remain">32</span>개</span>
-        <button id="cam-btn" onclick="toggleCamera()">📷 카메라 OFF</button>
-    </div>
     
     <!-- 55:85 비율 (330px x 510px) -->
     <div id="machine">
@@ -49,10 +43,13 @@
         <div id="machine-perspective-lines"></div>
         <div id="claw-carriage-bar"></div>
 
-        <!-- 상단 타겟팅 안내 배지 -->
-        <div id="target-badge">
-            <span id="target-dot"></span>
-            <span id="target-label">조이스틱으로 캡슐을 조준하세요</span>
+        <!-- 상단 타겟팅 안내 배지 + 카메라 ON/OFF 버튼 -->
+        <div id="top-hud">
+            <div id="target-badge">
+                <span id="target-dot"></span>
+                <span id="target-label">조이스틱으로 캡슐을 조준하세요</span>
+            </div>
+            <button id="cam-btn" onclick="toggleCamera()">📷 OFF</button>
         </div>
 
         <div id="bin-zone">출구 (DROP)</div>
@@ -200,12 +197,12 @@
                 activeCameraStream = stream;
                 cameraBg.srcObject = stream;
                 cameraBg.style.display = 'block';
-                camBtn.innerText = '📷 카메라 ON';
+                camBtn.innerText = '📷 ON';
                 camBtn.style.background = '#27ae60';
             } catch (err) {
                 console.warn('카메라 권한 요청 실패:', err);
-                camBtn.innerText = '📷 카메라 OFF';
-                camBtn.style.background = '#34495e';
+                camBtn.innerText = '📷 OFF';
+                camBtn.style.background = 'rgba(52, 73, 94, 0.9)';
             }
         }
 
@@ -216,8 +213,8 @@
             }
             cameraBg.srcObject = null;
             cameraBg.style.display = 'none';
-            camBtn.innerText = '📷 카메라 OFF';
-            camBtn.style.background = '#34495e';
+            camBtn.innerText = '📷 OFF';
+            camBtn.style.background = 'rgba(52, 73, 94, 0.9)';
         }
 
         async function enterGame(useCamera) {
@@ -396,7 +393,7 @@
             // 초기 물리 안정화
             for (let k = 0; k < 80; k++) stepPhysics(FIXED_DT);
             renderCapsulesDepth();
-            remainEl.innerText = capsules.length;
+            if (remainEl) remainEl.innerText = capsules.length;
             updateTargetHighlight();
         }
 
@@ -559,12 +556,18 @@
         joystickStick.addEventListener('mousedown', startJoystick);
         window.addEventListener('mousemove', (e) => moveJoystick(e.clientX, e.clientY));
         window.addEventListener('mouseup', endJoystick);
-        joystickStick.addEventListener('touchstart', startJoystick);
-        window.addEventListener('touchmove', (e) => {
+        joystickStick.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault();
+            startJoystick();
+        }, { passive: false });
+        joystickStick.addEventListener('touchmove', (e) => {
             if (isDragging && e.touches.length > 0) {
-                e.preventDefault();
+                if (e.cancelable) e.preventDefault();
                 moveJoystick(e.touches[0].clientX, e.touches[0].clientY);
             }
+        }, { passive: false });
+        joystickBase.addEventListener('touchstart', (e) => {
+            if (e.cancelable) e.preventDefault();
         }, { passive: false });
         window.addEventListener('touchend', endJoystick);
 
@@ -659,8 +662,8 @@
                             wonCapsule.el.remove();
                             capsules = capsules.filter(c => c.id !== wonCapsule.id);
                             score++;
-                            scoreEl.innerText = score;
-                            remainEl.innerText = capsules.length;
+                            if (scoreEl) scoreEl.innerText = score;
+                            if (remainEl) remainEl.innerText = capsules.length;
                             showCapsuleReveal(wonCapsule.color);
                         }, 600);
                     } else {
