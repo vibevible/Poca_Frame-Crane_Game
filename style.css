@@ -70,39 +70,194 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(229, 237, 255, 0.3);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    background: rgba(229, 237, 255, 0.26);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
     z-index: 1;
     pointer-events: none;
 }
 
-/* 왼쪽 출구(Bin) 영역 및 칸막이 */
+/* 왼쪽 출구(Bin) 영역 및 2.5D 아크릴 벽 */
 #bin-zone {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 76px;
-    height: 190px;
-    background: rgba(0, 0, 0, 0.3);
-    border-top: 2px dashed rgba(0, 0, 0, 0.35);
+    bottom: 20px;
+    left: 18px;
+    width: 78px;
+    height: 62px;
+    background: linear-gradient(160deg, #1b1721 0%, #2c2535 100%);
+    border: 3px solid #6b4c35;
+    box-shadow: inset 6px 8px 14px rgba(0, 0, 0, 0.88);
+    transform: perspective(180px) rotateX(48deg) skewX(-10deg);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 11px;
     font-weight: bold;
-    color: #2c3e50;
+    color: rgba(255, 255, 255, 0.65);
+    z-index: 3;
+}
+
+/* DROP 구멍을 따라 세우는 2.5D 아크릴 벽 */
+#bin-acrylic-wall {
+    position: absolute;
+    bottom: 22px;
+    left: 14px;
+    width: 88px;
+    height: 78px;
+    pointer-events: none;
+    z-index: 60;
+}
+
+#bin-acrylic-wall > span {
+    position: absolute;
+    background: linear-gradient(180deg, rgba(235, 250, 255, 0.55), rgba(150, 210, 240, 0.18));
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(180, 235, 255, 0.25);
+}
+
+#bin-acrylic-wall .wall-back {
+    left: 16px;
+    bottom: 52px;
+    width: 70px;
+    height: 36px;
+    background: linear-gradient(180deg, rgba(235, 250, 255, 0.55), rgba(160, 215, 245, 0.2));
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 3px;
+    transform: perspective(140px);
+    z-index: 1;
+}
+
+#bin-acrylic-wall .wall-front {
+    left: -9px;
+    bottom: 5px;
+    width: 95px;
+    height: 36px;
+    background: linear-gradient(180deg, rgba(235, 250, 255, 0.55), rgba(160, 215, 245, 0.2));
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 3px;
+    transform: perspective(140px);
+    z-index: 4;
+}
+
+#bin-acrylic-wall .wall-left {
+    right: 72px;
+    bottom: 28px;
+    width: 24px;
+    height: 36px;
+    background: linear-gradient(180deg, rgba(220, 245, 255, 0.65), rgba(145, 205, 235, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 3px;
+    transform: skewY(-63deg);
+    box-shadow: 0 0 8px rgba(180, 235, 255, 0.35);
     z-index: 2;
 }
-#bin-divider {
+
+#bin-acrylic-wall .wall-right {
+    right: 0px;
+    bottom: 6px;
+    width: 2px;
+    height: 82px;
+    background: linear-gradient(180deg, rgba(220, 245, 255, 0.65), rgba(145, 205, 235, 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 0 8px rgba(180, 235, 255, 0.35);
+    z-index: 3;
+}
+
+#bin-divider { display: none; }
+
+/* 2.5D 크레인 기계 내부 원근 배경 + 벽 선 */
+#machine-floor {
     position: absolute;
     bottom: 0;
-    left: 76px;
-    width: 8px;
-    height: 190px;
-    background: #2c3e50;
-    border-radius: 4px 4px 0 0;
-    z-index: 8;
+    left: -10%;
+    width: 120%;
+    height: 158px;
+    background:
+        repeating-linear-gradient(
+            90deg,
+            rgba(85, 55, 35, 0.26) 0px,
+            rgba(85, 55, 35, 0.26) 2px,
+            transparent 2px,
+            transparent 44px
+        ),
+        linear-gradient(180deg, rgba(186, 140, 98, 0.82) 0%, rgba(134, 94, 62, 0.94) 100%);
+    border-top: 3px solid rgba(92, 61, 39, 0.9);
+    transform: perspective(260px) rotateX(32deg);
+    transform-origin: bottom center;
+    z-index: 2;
+    pointer-events: none;
+}
+
+#machine-back-wall {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 368px;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 2;
+    border-left: 16px solid rgba(122, 86, 58, 0.48);
+    border-right: 16px solid rgba(122, 86, 58, 0.48);
+    border-top: 16px solid rgba(122, 86, 58, 0.35);
+    box-shadow:
+        inset 0 0 0 2px rgba(255, 245, 225, 0.35),
+        inset 46px 36px 0 -34px rgba(95, 65, 42, 0.42),
+        inset -46px 36px 0 -34px rgba(95, 65, 42, 0.42);
+}
+
+/* 2.5D 코너 투시선 & 유리 반사광 */
+#machine-perspective-lines {
+    position: absolute;
+    height: 409px;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 26%, transparent 27%),
+        linear-gradient(to right,
+            transparent 0,
+            transparent 14px,
+            rgba(74, 48, 30, 0.55) 14px,
+            rgba(74, 48, 30, 0.55) 16px,
+            transparent 16px,
+            transparent calc(100% - 16px),
+            rgba(74, 48, 30, 0.55) calc(100% - 16px),
+            rgba(74, 48, 30, 0.55) calc(100% - 14px),
+            transparent calc(100% - 14px)
+        );
+}
+#machine-perspective-lines::before,
+#machine-perspective-lines::after {
+    content: '';
+    position: absolute;
+    top: 450px;
+    width: 48px;
+    height: 2px;
+    background: rgba(74, 48, 30, 0.55);
+}
+#machine-perspective-lines::before {
+    left: -3px;
+    transform: rotate(-66deg);
+    transform-origin: left center;
+}
+#machine-perspective-lines::after {
+    right: -3px;
+    transform: rotate(66deg);
+    transform-origin: right center;
+}
+
+#claw-carriage-bar {
+    position: absolute;
+    top: 34px;
+    left: 145px;
+    width: 92px;
+    height: 8px;
+    background: rgba(52, 73, 94, 0.85);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 95;
 }
 
 /* 크레인 전체 */
@@ -113,7 +268,8 @@ body {
     width: 80px;
     height: 490px;
     pointer-events: none;
-    z-index: 10;
+    z-index: 100;
+    transform-origin: top center;
 }
 
 #claw-rope {
@@ -152,7 +308,7 @@ body {
     background: #f1c40f;
     border: 1px solid rgba(0,0,0,0.25);
     box-sizing: border-box;
-    transition: transform 0.25s ease;
+    transition: transform 0.22s ease;
     border-radius: 2px;
 }
 
@@ -171,18 +327,18 @@ body {
 .finger.right { right: 6px; transform-origin: top center; transform: rotate(-38deg); }
 .finger.right .hook { left: -12px; border-radius: 6px 0 0 6px; }
 
-/* 캡슐 디자인 */
+/* 캡슐 디자인 (40px 물리 기준) */
 .capsule {
     position: absolute;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     box-sizing: border-box;
     border: 1.5px solid rgba(0, 0, 0, 0.3);
     box-shadow: 
-    inset 3px 3px 6px rgba(255, 255, 255, 0.6),
-    inset -4px -4px 6px rgba(0, 0, 0, 0.25),
-    0 2px 5px rgba(0, 0, 0, 0.35);
+        inset 3px 3px 6px rgba(255, 255, 255, 0.6),
+        inset -4px -4px 6px rgba(0, 0, 0, 0.25),
+        0 2px 5px rgba(0, 0, 0, 0.35);
     transform-origin: center center;
 }
 
@@ -215,7 +371,9 @@ body {
     border-radius: 50%;
     cursor: pointer;
     box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    transition: transform 0.08s ease-out;
 }
+#joystick-stick.dragging { transition: none; }
 
 #grab-btn {
     width: 78px;
@@ -231,6 +389,7 @@ body {
 }
 
 #grab-btn:active { background: #c0392b; transform: scale(0.95); }
+#grab-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .hint { margin-top: 10px; font-size: 12px; color: #95a5a6; }
 
@@ -254,10 +413,7 @@ body {
     transition: opacity 0.3s ease;
 }
 
-#capsule-reveal-overlay.show {
-    display: flex;
-    opacity: 1;
-}
+#capsule-reveal-overlay.show { display: flex; opacity: 1; }
 
 .big-capsule-box {
     position: relative;
@@ -279,10 +435,7 @@ body {
     transition: transform 0.6s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.5s ease;
     pointer-events: none;
 }
-.big-capsule-box.opened .reveal-glow {
-    transform: scale(1.4);
-    opacity: 1;
-}
+.big-capsule-box.opened .reveal-glow { transform: scale(1.4); opacity: 1; }
 
 .capsule-half {
     position: absolute;
@@ -317,18 +470,9 @@ body {
 }
 
 .big-capsule-box.shaking { animation: capsuleShake 0.65s ease-in-out; }
+.big-capsule-box.opened .capsule-top { transform: translateY(-95px) rotate(-18deg); opacity: 0.85; }
+.big-capsule-box.opened .capsule-bottom { transform: translateY(95px) rotate(14deg); opacity: 0.85; }
 
-.big-capsule-box.opened .capsule-top {
-    transform: translateY(-95px) rotate(-18deg);
-    opacity: 0.85;
-}
-
-.big-capsule-box.opened .capsule-bottom {
-    transform: translateY(95px) rotate(14deg);
-    opacity: 0.85;
-}
-
-/* 캡슐 안에서 등장하는 포카 프레임 미리보기 */
 .capsule-prize-content {
     position: relative;
     z-index: 3;
@@ -337,15 +481,11 @@ body {
     opacity: 0;
     transition: transform 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s, opacity 0.4s ease 0.15s;
 }
-
-.big-capsule-box.opened .capsule-prize-content {
-    transform: scale(1);
-    opacity: 1;
-}
+.big-capsule-box.opened .capsule-prize-content { transform: scale(1); opacity: 1; }
 
 #reveal-frame-preview {
     width: 110px;
-    height: 170px; /* 55:85 비율 */
+    height: 170px;
     object-fit: contain;
     background: rgba(255, 255, 255, 0.9);
     border-radius: 8px;
@@ -362,7 +502,6 @@ body {
     white-space: nowrap;
 }
 
-/* 확인 및 포카 제작 버튼 그룹 (요청하신 margin-top: 100px 반영) */
 .reveal-btn-group {
     margin-top: 100px;
     display: flex;
@@ -372,11 +511,7 @@ body {
     transition: opacity 0.3s ease 0.5s;
     z-index: 5;
 }
-
-.reveal-btn-group.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
+.reveal-btn-group.visible { opacity: 1; pointer-events: auto; }
 
 .modal-action-btn {
     padding: 11px 22px;
@@ -388,18 +523,9 @@ body {
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     transition: transform 0.1s ease;
 }
-
 .modal-action-btn:active { transform: scale(0.95); }
-
-#make-poca-btn {
-    background: #ff6b81;
-    color: #fff;
-}
-
-#close-reveal-btn {
-    background: #f1c40f;
-    color: #222;
-}
+#make-poca-btn { background: #ff6b81; color: #fff; }
+#close-reveal-btn { background: #f1c40f; color: #222; }
 
 /* =========================================
 2단계 모달: 나만의 포카 만들기 스튜디오
@@ -420,10 +546,7 @@ body {
     padding: 20px 15px;
     box-sizing: border-box;
 }
-
-#poca-studio-overlay.show {
-    display: flex;
-}
+#poca-studio-overlay.show { display: flex; }
 
 .studio-header {
     position: relative;
@@ -432,24 +555,11 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 35px; /* 프레임 위쪽 돌출부(약 46px)와 겹치지 않는 여백 */
+    margin-bottom: 35px;
 }
+.studio-title { font-size: 16px; font-weight: bold; color: #f1c40f; }
+.studio-close-x { background: none; border: none; color: #ccc; font-size: 22px; cursor: pointer; }
 
-.studio-title {
-    font-size: 16px;
-    font-weight: bold;
-    color: #f1c40f;
-}
-
-.studio-close-x {
-    background: none;
-    border: none;
-    color: #ccc;
-    font-size: 22px;
-    cursor: pointer;
-}
-
-/* 55:85 비율 포카 합성 캔버스 박스 (330 x 510) */
 #poca-preview-box {
     position: relative;
     width: 330px;
@@ -458,10 +568,10 @@ body {
     border-radius: 14px;
     overflow: visible;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
-    margin: 0; /* 상하 여백은 헤더와 하단 컨트롤 바에서 직접 제어 */
+    margin: 0;
     touch-action: none;
 }
-/* 실시간 촬영용 비디오 */
+
 #studio-video {
     position: absolute;
     top: 0;
@@ -470,10 +580,9 @@ body {
     height: 100%;
     object-fit: cover;
     transform: scaleX(-1);
-    filter: none;
     z-index: 1;
 }
-/* 촬영 창 내부 사진 영역 (동적 프레임 외곽선 마스크 적용) */
+
 #studio-media-wrapper {
     position: absolute;
     top: 0;
@@ -489,27 +598,25 @@ body {
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
 }
-/* 촬영된 사진 또는 업로드한 이미지 (드래그/확대 가능) */
+
 #studio-user-photo {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(1);
     max-width: none;
-    filter: none;
     cursor: grab;
     z-index: 2;
     display: none;
 }
 #studio-user-photo:active { cursor: grabbing; }
 
-/* 최상단 포카 프레임 이미지 (촬영 전 위치/크기 조절 가능) */
 #studio-frame-img {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 330px;  /* 기본 55:85 기준 너비 */
-    height: 510px; /* 기본 55:85 기준 높이 */
+    width: 330px;
+    height: 510px;
     transform: translate(-50%, -50%) scale(1.18);
     object-fit: contain;
     cursor: grab;
@@ -517,12 +624,11 @@ body {
 }
 #studio-frame-img:active { cursor: grabbing; }
 
-/* 사진 확대/축소 슬라이더 바 */
 #zoom-control-bar {
     position: relative;
     z-index: 10;
     width: 330px;
-    margin-top: 52px; /* 프레임 하단 장식이 닿지 않도록 여백 확보 */
+    margin-top: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -530,22 +636,14 @@ body {
     font-size: 12px;
     color: #ccc;
 }
-#zoom-target-label {
-    color: #f1c40f;
-    font-weight: bold;
-    min-width: 68px;
-}
-#zoom-slider {
-    width: 165px;
-    accent-color: #ff6b81;
-}
+#zoom-target-label { color: #f1c40f; font-weight: bold; min-width: 68px; }
+#zoom-slider { width: 165px; accent-color: #ff6b81; }
 
-/* 스튜디오 하단 컨트롤 버튼들 */
 .studio-controls {
     position: relative;
     z-index: 10;
     width: 330px;
-    margin-top: 52px; /* 촬영 모드일 때 프레임 하단과 겹치지 않는 여백 */
+    margin-top: 52px;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -566,9 +664,7 @@ body {
 .studio-btn.save { background: #2ecc71; color: #111; display: none; }
 .studio-btn:active { transform: scale(0.96); }
 
-/* =========================================
-시작 페이지 (타이틀 화면 오버레이)
-========================================= */
+/* 시작 화면 */
 #start-screen {
     position: fixed;
     top: 0;
@@ -585,14 +681,11 @@ body {
     box-sizing: border-box;
     transition: opacity 0.4s ease, visibility 0.4s ease;
 }
-
-#start-screen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
+#start-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
 .start-card {
+    position: relative;
+    z-index: 2;
     width: 320px;
     background: rgba(255, 255, 255, 0.08);
     border: 1.5px solid rgba(255, 255, 255, 0.18);
@@ -604,7 +697,6 @@ body {
     text-align: center;
 }
 
-/* 둥실둥실 떠다니는 타이틀 캡슐 아이콘 */
 .floating-capsule-icon {
     width: 74px;
     height: 74px;
@@ -615,7 +707,6 @@ body {
     box-shadow: 0 8px 20px rgba(255, 107, 129, 0.45);
     animation: floatCapsule 2.4s ease-in-out infinite;
 }
-
 @keyframes floatCapsule {
     0%, 100% { transform: translateY(0) rotate(-6deg); }
     50% { transform: translateY(-10px) rotate(6deg); }
@@ -633,68 +724,15 @@ body {
     letter-spacing: 0.5px;
 }
 
-.start-title {
-    font-size: 24px;
-    font-weight: 800;
-    color: #ffffff;
-    margin: 0 0 8px 0;
-    line-height: 1.3;
-}
+.start-title { font-size: 24px; font-weight: 800; color: #ffffff; margin: 0 0 8px 0; line-height: 1.3; }
+.start-subtitle { font-size: 13px; color: #bdc3c7; margin: 0 0 22px 0; line-height: 1.5; }
+.start-steps { background: rgba(0, 0, 0, 0.28); border-radius: 14px; padding: 12px 14px; margin-bottom: 24px; text-align: left; font-size: 12px; color: #ecf0f1; line-height: 1.8; }
+.start-btn-group { display: flex; flex-direction: column; gap: 10px; }
+.start-btn { width: 100%; padding: 14px 16px; font-size: 15px; font-weight: bold; border: none; border-radius: 16px; cursor: pointer; transition: transform 0.12s ease; }
+.start-btn:active { transform: scale(0.97); }
+.start-btn.ar-mode { background: linear-gradient(135deg, #ff6b81 0%, #ff4757 100%); color: #fff; box-shadow: 0 6px 16px rgba(255, 71, 87, 0.4); }
+.start-btn.normal-mode { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); }
 
-.start-subtitle {
-    font-size: 13px;
-    color: #bdc3c7;
-    margin: 0 0 22px 0;
-    line-height: 1.5;
-}
-
-.start-steps {
-    background: rgba(0, 0, 0, 0.28);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 24px;
-    text-align: left;
-    font-size: 12px;
-    color: #ecf0f1;
-    line-height: 1.8;
-}
-
-.start-btn-group {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.start-btn {
-    width: 100%;
-    padding: 14px 16px;
-    font-size: 15px;
-    font-weight: bold;
-    border: none;
-    border-radius: 16px;
-    cursor: pointer;
-    transition: transform 0.12s ease, box-shadow 0.2s ease;
-}
-
-.start-btn:active {
-    transform: scale(0.97);
-}
-
-.start-btn.ar-mode {
-    background: linear-gradient(135deg, #ff6b81 0%, #ff4757 100%);
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(255, 71, 87, 0.4);
-}
-
-.start-btn.normal-mode {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-}
-
-/* =========================================
-시작 페이지 배경 무한 루프 프레임 트랙
-========================================= */
 .bg-marquee-wrapper {
     position: absolute;
     top: 50%;
@@ -702,46 +740,17 @@ body {
     width: 100%;
     transform: translateY(-50%) scale(1.08);
     overflow: hidden;
-    opacity: 0.4; /* 시작 카드 글씨가 잘 보이도록 은은한 투명도 */
+    opacity: 0.4;
     pointer-events: none;
     z-index: 0;
 }
-
-.bg-marquee-track {
-    display: flex;
-    width: max-content;
-    gap: 22px;
-    animation: scrollFramesLeft 22s linear infinite; /* 숫자를 줄이면 빨라지고 늘리면 느려짐 */
-}
-
-.bg-marquee-item {
-    width: 150px;
-    height: 232px; /* 55:85 포카 비율 */
-    transform: rotate(-7deg);
-    object-fit: contain;
-    flex-shrink: 0;
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
-}
-
+.bg-marquee-track { display: flex; width: max-content; gap: 22px; animation: scrollFramesLeft 22s linear infinite; }
+.bg-marquee-item { width: 150px; height: 232px; transform: rotate(-7deg); object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6)); }
 @keyframes scrollFramesLeft {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        /* 동일한 프레임 세트가 2번 반복되므로 정확히 절반(-50%) 이동 시 1번으로 완벽 연결 */
-        transform: translateX(calc(-50% - 11px));
-    }
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(-50% - 11px)); }
 }
 
-/* 시작 카드가 배경 프레임 트랙 위에 오도록 z-index 지정 */
-.start-card {
-    position: relative;
-    z-index: 2;
-}
-
-/* =========================================
-3초 카운트다운 및 촬영 플래시 효과
-========================================= */
 #countdown-display {
     position: absolute;
     top: 50%;
@@ -755,19 +764,14 @@ body {
     pointer-events: none;
     display: none;
 }
-
 @keyframes countPop {
     0% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
     25% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
     85% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
     100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
 }
+.count-animate { animation: countPop 0.95s ease-out forwards; }
 
-.count-animate {
-    animation: countPop 0.95s ease-out forwards;
-}
-
-/* 찍히는 순간 사진 영역만 하얗게 덮는 플래시 레이어 */
 #camera-flash-overlay {
     position: absolute;
     top: 0;
@@ -781,9 +785,6 @@ body {
     transition: opacity 0.35s ease-out;
 }
 
-/* =========================================
-   상단 타겟팅 안내 배지 (성공률 제외)
-   ========================================= */
 #target-badge {
     position: absolute;
     top: 12px;
@@ -799,24 +800,14 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
-    z-index: 20;
+    z-index: 120;
     pointer-events: none;
     white-space: nowrap;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(4px);
 }
-#target-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #95a5a6;
-    display: inline-block;
-    transition: background 0.15s ease;
-}
+#target-dot { width: 9px; height: 9px; border-radius: 50%; background: #95a5a6; display: inline-block; transition: background 0.15s ease; }
 
-/* =========================================
-   타겟팅된 캡슐 하이라이트 링 (이미지 스타일)
-   ========================================= */
 .capsule.targeted {
     border: 2.5px solid #f1c40f !important;
     box-shadow:
@@ -824,7 +815,6 @@ body {
         0 0 14px rgba(255, 215, 0, 0.9),
         inset 3px 3px 6px rgba(255, 255, 255, 0.6) !important;
 }
-
 .capsule.targeted::after {
     content: '✦';
     position: absolute;
@@ -836,21 +826,7 @@ body {
     animation: targetTwinkle 0.8s ease-in-out infinite alternate;
     pointer-events: none;
 }
-
 @keyframes targetTwinkle {
     from { transform: scale(0.85) rotate(-10deg); opacity: 0.8; }
     to { transform: scale(1.2) rotate(12deg); opacity: 1; }
-}
-
-/* 크레인 원근감(앞뒤 깊이 scale) 기준점 설정 */
-#claw-container {
-    transform-origin: top center;
-}
-
-/* 매끄러운 조이스틱 스틱 */
-#joystick-stick {
-    transition: transform 0.08s ease-out;
-}
-#joystick-stick.dragging {
-    transition: none;
 }
