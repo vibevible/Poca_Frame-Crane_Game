@@ -4,761 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AR 카메라 포카 프레임 캡슐뽑기</title>
-    <style>
-        body { 
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100dvh;
-            box-sizing: border-box;
-            text-align: center; 
-            background: #1a1a1a; 
-            color: #fff; 
-            font-family: sans-serif; 
-            margin: 0; 
-            padding: 15px;
-            user-select: none;
-            touch-action: manipulation;
-        }
-        #status-bar {
-            margin-bottom: 10px;
-            font-size: 15px;
-            color: #f1c40f;
-            font-weight: bold;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 15px;
-        }
-        #cam-btn {
-            background: #34495e;
-            color: #fff;
-            border: 1px solid #7f8c8d;
-            border-radius: 15px;
-            padding: 4px 10px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        #cam-btn:active { background: #2c3e50; }
-
-        /* 55:85 비율 게임 판 (330px : 510px = 55 : 85) */
-        #machine {
-            position: relative;
-            width: 330px;
-            height: 510px;
-            background: #7f8c8d;
-            border: 4px solid #34495e;
-            margin: 0 auto 15px auto;
-            overflow: hidden;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-        }
-
-        /* 실시간 카메라 비디오 배경 (거울 모드) */
-        #camera-bg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transform: scaleX(-1);
-            z-index: 0;
-        }
-
-        /* 카메라 위 하얗게 반투명한 유리막 오버레이 */
-        #white-glass-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(229, 237, 255, 0.3);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
-            z-index: 1;
-            pointer-events: none;
-        }
-        
-        /* 왼쪽 출구(Bin) 영역 및 칸막이 */
-        #bin-zone {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 76px;
-            height: 120px;
-            background: rgba(0, 0, 0, 0.3);
-            border-top: 2px dashed rgba(0, 0, 0, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            font-weight: bold;
-            color: #2c3e50;
-            z-index: 2;
-        }
-        #bin-divider {
-            position: absolute;
-            bottom: 0;
-            left: 76px;
-            width: 8px;
-            height: 120px;
-            background: #2c3e50;
-            border-radius: 4px 4px 0 0;
-            z-index: 8;
-        }
-
-        /* 크레인 전체 */
-        #claw-container {
-            position: absolute;
-            top: 0;
-            left: 145px;
-            width: 80px;
-            height: 490px;
-            pointer-events: none;
-            z-index: 10;
-        }
-        #claw-rope {
-            position: absolute;
-            top: 0;
-            left: 38px;
-            width: 4px;
-            height: 40px;
-            background: #555;
-        }
-        #claw-head-group {
-            position: absolute;
-            top: 40px;
-            left: 0;
-            width: 80px;
-            height: 40px;
-        }
-        #claw-head {
-            position: absolute;
-            top: 0;
-            width: 80px;
-            height: 16px;
-            background: #34495e;
-            border: 2px solid #2c3e50;
-            box-sizing: border-box;
-            border-radius: 6px;
-        }
-        .finger {
-            position: absolute;
-            bottom: -36px;
-            width: 10px;
-            height: 38px;
-            background: #f1c40f;
-            border: 1px solid rgba(0,0,0,0.25);
-            box-sizing: border-box;
-            transition: transform 0.25s ease;
-            border-radius: 2px;
-        }
-        .hook {
-            position: absolute;
-            bottom: -1px;
-            width: 14px;
-            height: 10px;
-            background: #f39c12;
-            border: 1px solid rgba(0,0,0,0.25);
-            box-sizing: border-box;
-            border-radius: 3px;
-        }
-        .finger.left { left: 6px; transform-origin: top center; transform: rotate(38deg); }
-        .finger.left .hook { right: -12px; border-radius: 0 6px 6px 0; }
-        .finger.right { right: 6px; transform-origin: top center; transform: rotate(-38deg); }
-        .finger.right .hook { left: -12px; border-radius: 6px 0 0 6px; }
-
-        /* 캡슐 디자인 */
-        .capsule {
-            position: absolute;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            box-sizing: border-box;
-            border: 1.5px solid rgba(0, 0, 0, 0.3);
-            box-shadow: 
-                inset 3px 3px 6px rgba(255, 255, 255, 0.6),
-                inset -4px -4px 6px rgba(0, 0, 0, 0.25),
-                0 2px 5px rgba(0, 0, 0, 0.35);
-        }
-        
-        /* 조이스틱 및 컨트롤 */
-        .control-panel {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 30px;
-            margin-top: 10px;
-        }
-        #joystick-base {
-            position: relative;
-            width: 96px;
-            height: 96px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 2px solid #555;
-            border-radius: 50%;
-            touch-action: none;
-        }
-        #joystick-stick {
-            position: absolute;
-            top: 23px;
-            left: 23px;
-            width: 50px;
-            height: 50px;
-            background: #3498db;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
-        }
-        #grab-btn {
-            width: 78px;
-            height: 78px;
-            background: #e74c3c;
-            color: white;
-            font-weight: bold;
-            font-size: 15px;
-            border: 3px solid #fff;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
-        }
-        #grab-btn:active { background: #c0392b; transform: scale(0.95); }
-        .hint { margin-top: 10px; font-size: 12px; color: #95a5a6; }
-
-        /* =========================================
-           1단계 모달: 캡슐 개봉 연출 오버레이
-           ========================================= */
-        #capsule-reveal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.82);
-            backdrop-filter: blur(5px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            z-index: 9000;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        #capsule-reveal-overlay.show {
-            display: flex;
-            opacity: 1;
-        }
-
-        .big-capsule-box {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .reveal-glow {
-            position: absolute;
-            width: 280px;
-            height: 280px;
-            background: radial-gradient(circle, rgba(255, 240, 150, 0.95) 0%, rgba(255, 200, 0, 0.35) 45%, transparent 70%);
-            border-radius: 50%;
-            transform: scale(0);
-            opacity: 0;
-            transition: transform 0.6s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.5s ease;
-            pointer-events: none;
-        }
-        .big-capsule-box.opened .reveal-glow {
-            transform: scale(1.4);
-            opacity: 1;
-        }
-
-        .capsule-half {
-            position: absolute;
-            left: 0;
-            width: 180px;
-            height: 90px;
-            box-sizing: border-box;
-            border: 3px solid rgba(0, 0, 0, 0.3);
-            transition: transform 0.7s cubic-bezier(0.25, 1.35, 0.5, 1), opacity 0.5s ease 0.2s;
-            z-index: 4;
-        }
-        .capsule-top {
-            top: 0;
-            border-radius: 90px 90px 0 0;
-            border-bottom: 3px solid rgba(0, 0, 0, 0.35);
-            box-shadow: inset 8px 8px 16px rgba(255, 255, 255, 0.55);
-        }
-        .capsule-bottom {
-            bottom: 0;
-            background: #ffffff;
-            border-radius: 0 0 90px 90px;
-            border-top: none;
-            box-shadow: inset -8px -8px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        @keyframes capsuleShake {
-            0%, 100% { transform: rotate(0deg) scale(1); }
-            20% { transform: rotate(-10deg) scale(1.04); }
-            40% { transform: rotate(10deg) scale(1.04); }
-            60% { transform: rotate(-8deg) scale(1.06); }
-            80% { transform: rotate(8deg) scale(1.06); }
-        }
-        .big-capsule-box.shaking { animation: capsuleShake 0.65s ease-in-out; }
-
-        .big-capsule-box.opened .capsule-top {
-            transform: translateY(-95px) rotate(-18deg);
-            opacity: 0.85;
-        }
-        .big-capsule-box.opened .capsule-bottom {
-            transform: translateY(95px) rotate(14deg);
-            opacity: 0.85;
-        }
-
-        /* 캡슐 안에서 등장하는 포카 프레임 미리보기 */
-        .capsule-prize-content {
-            position: relative;
-            z-index: 3;
-            text-align: center;
-            transform: scale(0.2);
-            opacity: 0;
-            transition: transform 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s, opacity 0.4s ease 0.15s;
-        }
-        .big-capsule-box.opened .capsule-prize-content {
-            transform: scale(1);
-            opacity: 1;
-        }
-        #reveal-frame-preview {
-            width: 110px;
-            height: 170px; /* 55:85 비율 */
-            object-fit: contain;
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 8px;
-            padding: 4px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-        }
-        .prize-text {
-            margin-top: 10px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #fff;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-            white-space: nowrap;
-        }
-
-        /* 확인 및 포카 제작 버튼 그룹 (요청하신 margin-top: 100px 반영) */
-        .reveal-btn-group {
-            margin-top: 100px;
-            display: flex;
-            gap: 12px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease 0.5s;
-            z-index: 5;
-        }
-        .reveal-btn-group.visible {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        .modal-action-btn {
-            padding: 11px 22px;
-            font-size: 15px;
-            font-weight: bold;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-            transition: transform 0.1s ease;
-        }
-        .modal-action-btn:active { transform: scale(0.95); }
-        #make-poca-btn {
-            background: #ff6b81;
-            color: #fff;
-        }
-        #close-reveal-btn {
-            background: #f1c40f;
-            color: #222;
-        }
-
-        /* =========================================
-           2단계 모달: 나만의 포카 만들기 스튜디오
-           ========================================= */
-        #poca-studio-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100dvh;
-            background: #121212;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow-y: auto;
-            z-index: 9999;
-            padding: 20px 15px;
-            box-sizing: border-box;
-        }
-        #poca-studio-overlay.show {
-            display: flex;
-        }
-        .studio-header {
-            position: relative;
-            z-index: 10;
-            width: 330px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 35px; /* 프레임 위쪽 돌출부(약 46px)와 겹치지 않는 여백 */
-        }
-        .studio-title {
-            font-size: 16px;
-            font-weight: bold;
-            color: #f1c40f;
-        }
-        .studio-close-x {
-            background: none;
-            border: none;
-            color: #ccc;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        /* 55:85 비율 포카 합성 캔버스 박스 (330 x 510) */
-        #poca-preview-box {
-            position: relative;
-            width: 330px;
-            height: 510px;
-            background: #ffffff;
-            border-radius: 14px;
-            overflow: visible;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
-            margin: 0; /* 상하 여백은 헤더와 하단 컨트롤 바에서 직접 제어 */
-            touch-action: none;
-        }
-        /* 실시간 촬영용 비디오 */
-        #studio-video {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transform: scaleX(-1);
-            filter: none;
-            z-index: 1;
-        }
-        /* 촬영 창 내부 사진 영역 (동적 프레임 외곽선 마스크 적용) */
-        #studio-media-wrapper {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 14px;
-            overflow: hidden;
-            -webkit-mask-size: 120% 118%;
-            mask-size: 120% 118%;
-            -webkit-mask-position: center center;
-            mask-position: center center;
-            -webkit-mask-repeat: no-repeat;
-            mask-repeat: no-repeat;
-        }
-        /* 촬영된 사진 또는 업로드한 이미지 (드래그/확대 가능) */
-        #studio-user-photo {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(1);
-            max-width: none;
-            filter: none;
-            cursor: grab;
-            z-index: 2;
-            display: none;
-        }
-        #studio-user-photo:active { cursor: grabbing; }
-
-        /* 최상단 포카 프레임 이미지 (촬영 전 위치/크기 조절 가능) */
-        #studio-frame-img {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 330px;  /* 기본 55:85 기준 너비 */
-            height: 510px; /* 기본 55:85 기준 높이 */
-            transform: translate(-50%, -50%) scale(1.18);
-            object-fit: contain;
-            cursor: grab;
-            z-index: 3;
-        }
-        #studio-frame-img:active { cursor: grabbing; }
-
-        /* 사진 확대/축소 슬라이더 바 */
-        #zoom-control-bar {
-            position: relative;
-            z-index: 10;
-            width: 330px;
-            margin-top: 52px; /* 프레임 하단 장식이 닿지 않도록 여백 확보 */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 12px;
-            color: #ccc;
-        }
-        #zoom-target-label {
-            color: #f1c40f;
-            font-weight: bold;
-            min-width: 68px;
-        }
-        #zoom-slider {
-            width: 165px;
-            accent-color: #ff6b81;
-        }
-
-        /* 스튜디오 하단 컨트롤 버튼들 */
-        .studio-controls {
-            position: relative;
-            z-index: 10;
-            width: 330px;
-            margin-top: 52px; /* 촬영 모드일 때 프레임 하단과 겹치지 않는 여백 */
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-        }
-        .studio-btn {
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: bold;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            color: #fff;
-            background: #34495e;
-        }
-        .studio-btn.primary { background: #e74c3c; }
-        .studio-btn.upload { background: #3498db; }
-        .studio-btn.save { background: #2ecc71; color: #111; display: none; }
-        .studio-btn:active { transform: scale(0.96); }
-
-        /* =========================================
-        시작 페이지 (타이틀 화면 오버레이)
-        ========================================= */
-        #start-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at top, #2c2541 0%, #16141f 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000;
-            padding: 20px;
-            box-sizing: border-box;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
-        }
-
-        #start-screen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .start-card {
-            width: 320px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1.5px solid rgba(255, 255, 255, 0.18);
-            border-radius: 24px;
-            padding: 32px 22px;
-            box-sizing: border-box;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(10px);
-            text-align: center;
-        }
-
-        /* 둥실둥실 떠다니는 타이틀 캡슐 아이콘 */
-        .floating-capsule-icon {
-            width: 74px;
-            height: 74px;
-            margin: 0 auto 16px auto;
-            border-radius: 50%;
-            background: linear-gradient(180deg, #ff6b81 0%, #ff6b81 48%, #222 48%, #222 52%, #ffffff 52%, #ffffff 100%);
-            border: 3px solid #fff;
-            box-shadow: 0 8px 20px rgba(255, 107, 129, 0.45);
-            animation: floatCapsule 2.4s ease-in-out infinite;
-        }
-
-        @keyframes floatCapsule {
-            0%, 100% { transform: translateY(0) rotate(-6deg); }
-            50% { transform: translateY(-10px) rotate(6deg); }
-        }
-
-        .start-badge {
-            display: inline-block;
-            background: rgba(241, 196, 15, 0.2);
-            color: #f1c40f;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 4px 12px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            letter-spacing: 0.5px;
-        }
-
-        .start-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #ffffff;
-            margin: 0 0 8px 0;
-            line-height: 1.3;
-        }
-
-        .start-subtitle {
-            font-size: 13px;
-            color: #bdc3c7;
-            margin: 0 0 22px 0;
-            line-height: 1.5;
-        }
-
-        .start-steps {
-            background: rgba(0, 0, 0, 0.28);
-            border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 24px;
-            text-align: left;
-            font-size: 12px;
-            color: #ecf0f1;
-            line-height: 1.8;
-        }
-
-        .start-btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .start-btn {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 15px;
-            font-weight: bold;
-            border: none;
-            border-radius: 16px;
-            cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.2s ease;
-        }
-
-        .start-btn:active {
-            transform: scale(0.97);
-        }
-
-        .start-btn.ar-mode {
-            background: linear-gradient(135deg, #ff6b81 0%, #ff4757 100%);
-            color: #fff;
-            box-shadow: 0 6px 16px rgba(255, 71, 87, 0.4);
-        }
-
-        .start-btn.normal-mode {
-            background: rgba(255, 255, 255, 0.14);
-            color: #fff;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        /* =========================================
-        시작 페이지 배경 무한 루프 프레임 트랙
-        ========================================= */
-        .bg-marquee-wrapper {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            width: 100%;
-            transform: translateY(-50%) scale(1.08);
-            overflow: hidden;
-            opacity: 0.4; /* 시작 카드 글씨가 잘 보이도록 은은한 투명도 */
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .bg-marquee-track {
-            display: flex;
-            width: max-content;
-            gap: 22px;
-            animation: scrollFramesLeft 22s linear infinite; /* 숫자를 줄이면 빨라지고 늘리면 느려짐 */
-        }
-
-        .bg-marquee-item {
-            width: 150px;
-            height: 232px; /* 55:85 포카 비율 */
-            transform: rotate(-7deg);
-            object-fit: contain;
-            flex-shrink: 0;
-            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
-        }
-
-        @keyframes scrollFramesLeft {
-            0% {
-                transform: translateX(0);
-            }
-            100% {
-                /* 동일한 프레임 세트가 2번 반복되므로 정확히 절반(-50%) 이동 시 1번으로 완벽 연결 */
-                transform: translateX(calc(-50% - 11px));
-            }
-        }
-
-        /* 시작 카드가 배경 프레임 트랙 위에 오도록 z-index 지정 */
-        .start-card {
-            position: relative;
-            z-index: 2;
-        }
-
-        /* =========================================
-        3초 카운트다운 및 촬영 플래시 효과
-        ========================================= */
-        #countdown-display {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 84px;
-            font-weight: 900;
-            color: #ffffff;
-            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75), 0 0 10px rgba(255, 107, 129, 0.8);
-            z-index: 4;
-            pointer-events: none;
-            display: none;
-        }
-
-        @keyframes countPop {
-            0% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
-            25% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-            85% { transform: translate(-50%, -50%) scale(0.95); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-        }
-
-        .count-animate {
-            animation: countPop 0.95s ease-out forwards;
-        }
-
-        /* 찍히는 순간 사진 영역만 하얗게 덮는 플래시 레이어 */
-        #camera-flash-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #ffffff;
-            opacity: 0;
-            pointer-events: none;
-            z-index: 5;
-            transition: opacity 0.35s ease-out;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
     <!-- 시작 페이지 오버레이 -->
@@ -971,51 +217,168 @@
         let isDragging = false;
         let score = 0;
 
+        const CAP_SIZE = 38;
+        const CAP_RADIUS = 19;
+        const BIN_WALL_X = 84;       // 칸막이 오른쪽 끝 (left 76 + width 8)
+        const BIN_WALL_HEIGHT = 190; // 높아진 출구 칸막이 높이
+        const GRAVITY = 0.42;        // 캡슐 중력 가속도
+
         let capsules = [];
         let grabbedCapsule = null;
+        let grabOffsetX = 0;         // 잡았을 때 정중앙 대비 쏠린 거리(px)
+        let grabStability = 0;       // 악력 안정도 (0 ~ 1, 높을수록 안 떨어짐)
+        let swingTime = 0;           // 흔들림 애니메이션 타이머
 
-        // 캡슐 10개 배치
         function initCapsules() {
             capsules.forEach(c => c.el.remove());
             capsules = [];
 
-            const layout = [
-                { x: 94, bottom: 12 }, { x: 135, bottom: 12 }, { x: 176, bottom: 12 }, { x: 217, bottom: 12 }, { x: 258, bottom: 12 },
-                { x: 115, bottom: 42 }, { x: 175, bottom: 42 }, { x: 235, bottom: 42 },
-                { x: 145, bottom: 72 }, { x: 205, bottom: 72 }
-            ];
-
-            layout.forEach((pos, idx) => {
+            const totalCapsules = 18;
+            for (let i = 0; i < totalCapsules; i++) {
                 const el = document.createElement('div');
                 el.className = 'capsule';
 
-                const x = pos.x + (Math.random() * 8 - 4);
-                const bottom = pos.bottom;
                 const randomColor = `hsl(${Math.floor(Math.random() * 360)}, 75%, 55%)`;
-                const randomAngle = Math.floor(Math.random() * 120 - 60);
+                const col = i % 5;
+                const row = Math.floor(i / 5);
 
-                el.style.left = x + 'px';
-                el.style.bottom = bottom + 'px';
-                el.style.zIndex = Math.floor(bottom / 10) + 3;
+                // 오른쪽 칸(x: 88 ~ 282) 내부에 격자 + 약간의 랜덤 오프셋으로 배치
+                const x = 90 + col * 42 + (Math.random() * 14 - 7);
+                const y = 20 + row * 44 + Math.random() * 18;
+                const angle = Math.floor(Math.random() * 120 - 60);
+
                 el.style.background = `linear-gradient(180deg, ${randomColor} 0%, ${randomColor} 48%, rgba(0,0,0,0.25) 48%, rgba(0,0,0,0.25) 52%, #ffffff 52%, #ffffff 100%)`;
-                el.style.transform = `rotate(${randomAngle}deg)`;
-
+                el.style.zIndex = 4;
                 machine.appendChild(el);
 
                 capsules.push({
-                    id: idx,
+                    id: i,
                     el: el,
                     x: x,
-                    bottom: bottom,
-                    baseBottom: bottom,
+                    y: y,          // bottom 기준 좌표
+                    vx: 0,
+                    vy: 0,
+                    angle: angle,
+                    vAngle: 0,
                     color: randomColor
                 });
-            });
+            }
 
             remainEl.innerText = capsules.length;
         }
 
         initCapsules();
+
+        function updateCapsulesPhysics() {
+            const activeCaps = capsules.filter(c => c !== grabbedCapsule);
+
+            // 1. 중력 및 위치 업데이트
+            for (let c of activeCaps) {
+                c.vy -= GRAVITY;
+                c.x += c.vx;
+                c.y += c.vy;
+                c.angle += c.vAngle;
+
+                // 공기/바닥 마찰 감쇠
+                c.vx *= 0.96;
+                c.vAngle *= 0.92;
+
+                // 바닥 충돌
+                if (c.y < 0) {
+                    c.y = 0;
+                    if (Math.abs(c.vy) > 1.2) {
+                        c.vy = -c.vy * 0.28; // 약한 탄성 반동
+                        c.vAngle += c.vx * 0.8;
+                    } else {
+                        c.vy = 0;
+                    }
+                    c.vx *= 0.85;
+                }
+
+                // 오른쪽 벽 충돌
+                if (c.x > BOARD_WIDTH - CAP_SIZE - 4) {
+                    c.x = BOARD_WIDTH - CAP_SIZE - 4;
+                    c.vx = -Math.abs(c.vx) * 0.35;
+                }
+
+                // 왼쪽 벽 충돌
+                if (c.x < 4) {
+                    c.x = 4;
+                    c.vx = Math.abs(c.vx) * 0.35;
+                }
+
+                // 높아진 출구 칸막이(#bin-divider) 충돌 판정
+                if (c.y < BIN_WALL_HEIGHT - 8) {
+                    const capRight = c.x + CAP_SIZE;
+                    // 칸막이 오른쪽에서 왼쪽으로 밀리는 경우
+                    if (c.x < BIN_WALL_X && capRight > BIN_WALL_X && c.x + CAP_RADIUS >= BIN_WALL_X - 6) {
+                        c.x = BIN_WALL_X;
+                        c.vx = Math.abs(c.vx) * 0.35;
+                    }
+                    // 칸막이 왼쪽(출구 안)에서 오른쪽으로 밀리는 경우
+                    else if (capRight > 76 && c.x < 76 && c.x + CAP_RADIUS < 76 + 6) {
+                        c.x = 76 - CAP_SIZE;
+                        c.vx = -Math.abs(c.vx) * 0.35;
+                    }
+                }
+            }
+
+            // 2. 캡슐 간 원형 충돌 해소 (3회 반복으로 안정적인 적층)
+            for (let iter = 0; iter < 3; iter++) {
+                for (let i = 0; i < activeCaps.length; i++) {
+                    for (let j = i + 1; j < activeCaps.length; j++) {
+                        const a = activeCaps[i];
+                        const b = activeCaps[j];
+
+                        const dx = (b.x + CAP_RADIUS) - (a.x + CAP_RADIUS);
+                        const dy = (b.y + CAP_RADIUS) - (a.y + CAP_RADIUS);
+                        const distSq = dx * dx + dy * dy;
+                        const minDist = CAP_SIZE;
+
+                        if (distSq > 0 && distSq < minDist * minDist) {
+                            const dist = Math.sqrt(distSq);
+                            const overlap = (minDist - dist) * 0.52;
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+
+                            a.x -= nx * overlap;
+                            a.y -= ny * overlap;
+                            b.x += nx * overlap;
+                            b.y += ny * overlap;
+
+                            // 상대 속도에 따른 반동 및 회전
+                            const rvx = b.vx - a.vx;
+                            const rvy = b.vy - a.vy;
+                            const velAlongNormal = rvx * nx + rvy * ny;
+
+                            if (velAlongNormal < 0) {
+                                const restitution = 0.22;
+                                const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+                                const ix = impulse * nx;
+                                const iy = impulse * ny;
+
+                                a.vx -= ix;
+                                a.vy -= iy;
+                                b.vx += ix;
+                                b.vy += iy;
+
+                                // 비스듬히 부딪힐 때 굴러가는 느낌
+                                a.vAngle -= ix * 0.6;
+                                b.vAngle += ix * 0.6;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. DOM 반영
+            for (let c of activeCaps) {
+                c.el.style.left = c.x + 'px';
+                c.el.style.bottom = c.y + 'px';
+                c.el.style.transform = `rotate(${c.angle}deg)`;
+                c.el.style.zIndex = Math.floor(c.y / 12) + 3;
+            }
+        }
 
         function updateClawPosition(x, y) {
             clawX = x;
@@ -1025,11 +388,20 @@
             clawHeadGroup.style.top = clawY + 'px';
 
             if (grabbedCapsule) {
-                grabbedCapsule.x = clawX + 21;
-                grabbedCapsule.bottom = BOARD_HEIGHT - clawY - 54;
-                grabbedCapsule.el.style.transition = 'none';
+                // [1번] 정중앙 대비 쏠린 방향(grabOffsetX)으로 진자 흔들림 연출
+                swingTime += 0.18;
+                const swayAmp = Math.min(8, Math.abs(grabOffsetX) * 0.35 + 1.5);
+                const swayX = Math.sin(swingTime) * swayAmp * 0.45;
+                const swayAngle = grabOffsetX * 1.4 + Math.sin(swingTime) * swayAmp * 1.6;
+
+                grabbedCapsule.x = clawX + 21 + grabOffsetX * 0.55 + swayX;
+                grabbedCapsule.y = BOARD_HEIGHT - clawY - 54;
+                grabbedCapsule.angle = swayAngle;
+
                 grabbedCapsule.el.style.left = grabbedCapsule.x + 'px';
-                grabbedCapsule.el.style.bottom = grabbedCapsule.bottom + 'px';
+                grabbedCapsule.el.style.bottom = grabbedCapsule.y + 'px';
+                grabbedCapsule.el.style.transform = `rotate(${grabbedCapsule.angle}deg)`;
+                grabbedCapsule.el.style.zIndex = 9;
             }
         }
 
@@ -1040,11 +412,15 @@
 
         function gameLoop() {
             if (moveDir !== 0 && !isDropping) {
-                let nextX = clawX + moveDir * 3;
-                if (nextX < 86) nextX = 86;
+                let nextX = clawX + moveDir * 3.2;
+                if (nextX < BIN_WALL_X + 2) nextX = BIN_WALL_X + 2;
                 if (nextX > 242) nextX = 242;
                 updateClawPosition(nextX, clawY);
             }
+
+            // 매 프레임 2D 캡슐 물리 실행
+            updateCapsulesPhysics();
+
             requestAnimationFrame(gameLoop);
         }
         requestAnimationFrame(gameLoop);
@@ -1100,59 +476,75 @@
             isDropping = true;
             moveDir = 0;
             grabbedCapsule = null;
+            grabOffsetX = 0;
+            grabStability = 0;
 
             const clawCenter = clawX + 40;
             let targetCapsule = null;
-            let highestBottom = 12;
+            let highestY = -1;
 
+            // 출구 칸막이 오른쪽에 있는 캡슐 중 가장 높은 캡슐 탐색
             capsules.forEach(cap => {
-                const capCenter = cap.x + 19;
-                if (Math.abs(clawCenter - capCenter) < 28) {
-                    if (cap.bottom >= highestBottom) {
-                        highestBottom = cap.bottom;
+                if (cap.x + CAP_RADIUS < BIN_WALL_X) return;
+                const capCenter = cap.x + CAP_RADIUS;
+                if (Math.abs(clawCenter - capCenter) < 30) {
+                    if (cap.y > highestY) {
+                        highestY = cap.y;
                         targetCapsule = cap;
                     }
                 }
             });
 
             const maxFloorY = BOARD_HEIGHT - 70;
-            const targetDropY = targetCapsule ? Math.min(maxFloorY, BOARD_HEIGHT - targetCapsule.bottom - 54) : maxFloorY;
+            const targetDropY = targetCapsule
+                ? Math.min(maxFloorY, BOARD_HEIGHT - targetCapsule.y - 54)
+                : maxFloorY;
 
             const downTimer = setInterval(() => {
                 if (clawY < targetDropY) {
                     updateClawPosition(clawX, clawY + 4.5);
                 } else {
                     clearInterval(downTimer);
-                    
-                    // 2단계: 잡기
-                    const gripPower = Math.random();
+
+                    // 2단계: [1번] 정중앙 오프셋 기반 악력 계산
                     setClawAngle(-6);
 
                     if (targetCapsule) {
-                        const distance = Math.abs(clawCenter - (targetCapsule.x + 19));
-                        if (distance < 22 && gripPower > 0.2) {
+                        const capCenter = targetCapsule.x + CAP_RADIUS;
+                        const offset = capCenter - clawCenter; // 0에 가까울수록 정중앙
+                        const absOffset = Math.abs(offset);
+
+                        if (absOffset < 26) {
+                            // 정중앙에 가까울수록 안정도(grabStability) 상승 (0.2 ~ 0.98)
+                            const accuracy = 1 - absOffset / 26;
+                            grabStability = 0.2 + accuracy * 0.78;
+                            grabOffsetX = offset;
+                            swingTime = 0;
                             grabbedCapsule = targetCapsule;
-                            grabbedCapsule.el.style.zIndex = 9;
+                            grabbedCapsule.vx = 0;
+                            grabbedCapsule.vy = 0;
+                            grabbedCapsule.vAngle = 0;
                         }
                     }
 
-                    setTimeout(riseClaw, 600);
+                    setTimeout(riseClaw, 550);
                 }
             }, 16);
         }
 
-        // 3단계: 상승
+        // 3단계: 상승 (안정도가 낮을수록 흔들리다가 미끄러져 떨어짐)
         function riseClaw() {
             const upTimer = setInterval(() => {
                 if (clawY > DEFAULT_CLAW_Y) {
-                    updateClawPosition(clawX, clawY - 4.5);
+                    updateClawPosition(clawX, clawY - 4.2);
 
                     if (grabbedCapsule) {
-                        const randomEndurance = Math.random();
-                        if (randomEndurance < 0.014) {
+                        // 정중앙 오프셋이 클수록(안정도가 낮을수록) 낙하 확률 증가
+                        const slipChance = (1 - grabStability) * 0.045;
+                        if (Math.random() < slipChance) {
                             dropCapsuleToFloor();
-                        } else if (randomEndurance < 0.2) {
-                            setClawAngle(2);
+                        } else if (Math.random() < (1 - grabStability) * 0.35) {
+                            setClawAngle(2); // 힘겨워하며 살짝 벌어짐
                         } else {
                             setClawAngle(-6);
                         }
@@ -1164,12 +556,12 @@
             }, 16);
         }
 
-        // 4단계: 왼쪽 출구(Bin)로 이동 후 투하
+        // 4단계: 왼쪽 높아진 출구(Bin) 위로 이동 후 투하
         function releaseInBin() {
             const targetX = 18;
             const moveTimer = setInterval(() => {
                 if (clawX > targetX) {
-                    updateClawPosition(clawX - 3, clawY);
+                    updateClawPosition(clawX - 3.2, clawY);
                 } else {
                     clearInterval(moveTimer);
                     setClawAngle(38);
@@ -1178,21 +570,19 @@
                         const wonCapsule = grabbedCapsule;
                         grabbedCapsule = null;
 
-                        wonCapsule.el.style.transition = 'bottom 0.45s cubic-bezier(0.5, 0, 1, 1), transform 0.45s ease, opacity 0.3s ease 0.35s';
-                        wonCapsule.el.style.bottom = '15px';
-                        wonCapsule.el.style.transform = 'rotate(160deg)';
-                        wonCapsule.el.style.opacity = '0';
-
-                        capsules = capsules.filter(c => c.id !== wonCapsule.id);
+                        // 출구로 자연스럽게 낙하
+                        wonCapsule.vx = -0.6;
+                        wonCapsule.vy = -1.5;
 
                         setTimeout(() => {
                             wonCapsule.el.remove();
+                            capsules = capsules.filter(c => c.id !== wonCapsule.id);
                             score++;
                             scoreEl.innerText = score;
                             remainEl.innerText = capsules.length;
 
                             showCapsuleReveal(wonCapsule.color);
-                        }, 600);
+                        }, 650);
                     } else {
                         setTimeout(returnClawToCenter, 400);
                     }
@@ -1205,12 +595,11 @@
             const dropped = grabbedCapsule;
             grabbedCapsule = null;
 
-            setClawAngle(15);
-            dropped.bottom = dropped.baseBottom;
-            dropped.el.style.transition = 'bottom 0.45s cubic-bezier(0.5, 0, 1, 1), transform 0.45s ease';
-            dropped.el.style.bottom = dropped.bottom + 'px';
-            dropped.el.style.transform = `rotate(${Math.floor(Math.random() * 90)}deg)`;
-            dropped.el.style.zIndex = Math.floor(dropped.bottom / 10) + 3;
+            setClawAngle(18);
+            // 쏠린 방향으로 살짝 튕기며 회전 낙하
+            dropped.vx = grabOffsetX * 0.12 + (Math.random() - 0.5) * 1.2;
+            dropped.vy = -1.0;
+            dropped.vAngle = grabOffsetX * 0.5;
         }
 
         function returnClawToCenter() {
