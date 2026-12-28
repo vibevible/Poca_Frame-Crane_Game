@@ -280,8 +280,11 @@
                 c.angle += c.vAngle;
 
                 // 공기/바닥 마찰 감쇠
-                c.vx *= 0.96;
-                c.vAngle *= 0.92;
+                c.vx *= 0.94;
+                c.vAngle *= 0.85;
+                if (Math.abs(c.vx) < 0.08) c.vx = 0;
+                if (Math.abs(c.vy) < 0.08) c.vy = 0;
+                if (Math.abs(c.vAngle) < 0.15) c.vAngle = 0;
 
                 // 바닥 충돌
                 if (c.y < 0) {
@@ -363,8 +366,10 @@
                                 b.vy += iy;
 
                                 // 비스듬히 부딪힐 때 굴러가는 느낌
-                                a.vAngle -= ix * 0.6;
-                                b.vAngle += ix * 0.6;
+                                if (Math.abs(ix) > 0.3) {
+                                    a.vAngle -= ix * 0.4;
+                                    b.vAngle += ix * 0.4;
+                                }
                             }
                         }
                     }
