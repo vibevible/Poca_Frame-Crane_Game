@@ -180,9 +180,9 @@ body {
     box-sizing: border-box;
     border: 1.5px solid rgba(0, 0, 0, 0.3);
     box-shadow: 
-        inset 3px 3px 6px rgba(255, 255, 255, 0.6),
-        inset -4px -4px 6px rgba(0, 0, 0, 0.25),
-        0 2px 5px rgba(0, 0, 0, 0.35);
+    inset 3px 3px 6px rgba(255, 255, 255, 0.6),
+    inset -4px -4px 6px rgba(0, 0, 0, 0.25),
+    0 2px 5px rgba(0, 0, 0, 0.35);
     transform-origin: center center;
 }
 
@@ -779,4 +779,78 @@ body {
     pointer-events: none;
     z-index: 5;
     transition: opacity 0.35s ease-out;
+}
+
+/* =========================================
+   상단 타겟팅 안내 배지 (성공률 제외)
+   ========================================= */
+#target-badge {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 18, 28, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 5px 14px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 20;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+}
+#target-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #95a5a6;
+    display: inline-block;
+    transition: background 0.15s ease;
+}
+
+/* =========================================
+   타겟팅된 캡슐 하이라이트 링 (이미지 스타일)
+   ========================================= */
+.capsule.targeted {
+    border: 2.5px solid #f1c40f !important;
+    box-shadow:
+        0 0 0 3px rgba(241, 196, 15, 0.45),
+        0 0 14px rgba(255, 215, 0, 0.9),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.6) !important;
+}
+
+.capsule.targeted::after {
+    content: '✦';
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    font-size: 13px;
+    color: #ffe066;
+    text-shadow: 0 0 6px rgba(255, 200, 0, 0.9);
+    animation: targetTwinkle 0.8s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes targetTwinkle {
+    from { transform: scale(0.85) rotate(-10deg); opacity: 0.8; }
+    to { transform: scale(1.2) rotate(12deg); opacity: 1; }
+}
+
+/* 크레인 원근감(앞뒤 깊이 scale) 기준점 설정 */
+#claw-container {
+    transform-origin: top center;
+}
+
+/* 매끄러운 조이스틱 스틱 */
+#joystick-stick {
+    transition: transform 0.08s ease-out;
+}
+#joystick-stick.dragging {
+    transition: none;
 }
